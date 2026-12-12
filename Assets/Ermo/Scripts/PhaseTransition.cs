@@ -18,6 +18,12 @@ namespace Ermo
         public static bool Busy { get; private set; }
         public static int Completed { get; private set; }
 
+        // One preload at a time: an AsyncOperation already loading the next
+        // phase is reused if the player crosses another anomalous screen before
+        // reaching the gate, so single-scene loads never stack.
+        static AsyncOperation pendingLoad;
+        static PhaseDestination pendingDestination;
+
         // Raised after the next scene is loaded and the player placed.
         public static event Action<PhaseDestination> Arrived;
 
@@ -27,6 +33,8 @@ namespace Ermo
             Busy = false;
             Completed = 0;
             Arrived = null;
+            pendingLoad = null;
+            pendingDestination = null;
         }
 
         public static bool Go(PhaseDestination destination, Color fadeColor)
@@ -36,6 +44,52 @@ namespace Ermo
             var fade = ScreenFade.Instance;
             fade.StartCoroutine(Run(fade, destination, fadeColor));
             return true;
+        }
+
+        // Starts loading the destination asynchronously but holds it at 90% so
+        // the current scene keeps running. The player can walk through a
+        // transition corridor while the next phase is already in memory.
+        public static AsyncOperation Preload(PhaseDestination destination)
+        {
+            if (Busy || destination == null || !destination.IsValid) return null;
+            if (pendingLoad != null)
+                return pendingDestination != null &&
+                    pendingDestination.scenePath == destination.scenePath ? pendingLoad : null;
+            pendingLoad = SceneManager.LoadSceneAsync(destination.scenePath, LoadSceneMode.Single);
+            if (pendingLoad != null)
+            {
+                pendingLoad.allowSceneActivation = false;
+                pendingDestination = destination;
+            }
+            return pendingLoad;
+        }
+
+        // Activates an operation returned by Preload. The coroutine lives on the
+        // persistent ScreenFade object, so it survives the scene swap and can
+        // fade the new phase in. There is no loading screen: only the short fade.
+        public static bool ActivatePreloaded(AsyncOperation load, PhaseDestination destination, Color fadeColor)
+        {
+            if (Busy || load == null || destination == null || !destination.IsValid) return false;
+            Busy = true;
+            pendingLoad = null;
+            pendingDestination = null;
+            var fade = ScreenFade.Instance;
+            fade.StartCoroutine(ActivateRoutine(fade, load, destination, fadeColor));
+            return true;
+        }
+
+        static IEnumerator ActivateRoutine(ScreenFade fade, AsyncOperation load,
+            PhaseDestination destination, Color fadeColor)
+        {
+            yield return fade.To(1f, .45f, fadeColor);
+            load.allowSceneActivation = true;
+            while (!load.isDone) yield return null;
+            yield return null; // let the new scene's Start() build its player
+            if (!destination.useSceneSpawn) yield return PlacePlayer(destination);
+            Completed++;
+            Arrived?.Invoke(destination);
+            yield return fade.To(0f, 1.1f);
+            Busy = false;
         }
 
         static IEnumerator Run(ScreenFade fade, PhaseDestination destination, Color fadeColor)

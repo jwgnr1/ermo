@@ -2,11 +2,11 @@
 
 ## Jogar
 
-1. Aproxime-se da escada externa de uma caixa-d'água e pressione **E**.
-2. **W/S** sobem/descem; **E** solta a escada e **Espaço** solta com impulso de salto.
+1. Aproxime-se da escada externa de uma caixa-d'água e pressione **E** / **X**.
+2. **W/S** ou o analógico esquerdo sobem/descem; **E / X** solta a escada e **Espaço / A** solta com impulso de salto.
 3. No último degrau, continue com W: o personagem passa para a borda superior, que tem colisão e permite caminhar.
 4. Entre ou pule na abertura central. A passagem começa quando a cabeça atravessa a água em queda, não ao simplesmente se aproximar da torre.
-5. O mergulho continua, a câmera se inverte sob a água e emerge de pé do outro lado. WASD, mouse e salto voltam a funcionar normalmente.
+5. O mergulho continua, a câmera se inverte sob a água e emerge de pé do outro lado. WASD / analógico, mouse / analógico direito e salto voltam a funcionar normalmente.
 
 O destino é **`Assets/Ermo/Scenes/Balneario.unity`**: um parque aquático procedural contínuo, com streaming de setores, piscinas variadas, jardins, mobiliário e atrações, sem limite externo cercado. O jogador emerge obrigatoriamente no centro livre da piscina principal, sobre um fundo raso com colisão. A trajetória e a animação de emersão permanecem iguais. Veja [BALNEARIO.md](BALNEARIO.md) para referências e regras de distribuição. Voltar a uma seed pelo menu recria **Sitios** e prepara novamente a chegada do balneário correspondente; ainda não há passagem de retorno pela água.
 

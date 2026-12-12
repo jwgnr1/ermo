@@ -31,7 +31,7 @@ namespace Ermo
             if (walker == null || walker.MenuOpen) return;
             if (!riding)
             {
-                if (Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame ||
+                if (!GameInput.InteractPressed() ||
                     Cursor.lockState != CursorLockMode.Locked || !TryBegin(walker)) return;
             }
             Advance(Time.deltaTime);

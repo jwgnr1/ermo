@@ -4,10 +4,16 @@ using UnityEngine;
 
 namespace Ermo
 {
-    // The mall has no audio assets: the muzak, escalator hum, arcade bleeps,
-    // food-court murmur and footsteps are synthesised when the scene loads.
+    // The mall's hum, escalator, arcade bleeps, food-court murmur and footsteps
+    // are synthesised when the scene loads. The background song is the only
+    // imported audio asset; it plays like a distant mall radio speaker, mono,
+    // quiet and low-pass filtered.
     public sealed class ShoppingAudio : MonoBehaviour
     {
+        // The imported radio bed sits well below the old synthetic muzak so it
+        // reads as speakers far away in the concourse.
+        public const float RadioLevel = .16f;
+
         public AudioSource Muzak { get; private set; }
         public AudioSource Footsteps { get; private set; }
         public float Volume
@@ -35,14 +41,17 @@ namespace Ermo
             variation = new System.Random(1985);
             previousPosition = player != null ? player.transform.position : transform.position;
 
-            var muzak = Register(CreateMuzak());
+            // Prefer the imported song; the synthesised loop is only a fallback
+            // for builds where the resource was stripped.
+            var radio = Resources.Load<AudioClip>("Ermo/ShoppingRadio");
+            var muzak = radio != null ? radio : Register(CreateMuzak());
             var hum = Register(CreateEscalatorHum());
             var arcade = Register(CreateArcade());
             var murmur = Register(CreateFoodCourt());
             var room = Register(CreateRoomTone());
             footstep = Register(CreateFootstep());
 
-            Muzak = Bed("Muzak do shopping", muzak, Vector3.zero, false, .30f, 0f, 0f, 1150f);
+            Muzak = Bed("Rádio do shopping", muzak, Vector3.zero, false, RadioLevel, 0f, 0f, 1000f);
             Bed("Ar condicionado", room, Vector3.zero, false, .16f, 0f, 0f, 620f);
             if (layout != null)
             {

@@ -40,7 +40,7 @@ namespace Ermo
         };
 
         const string LostLine = "Cliente, por favor, retorne às luzes acesas.";
-        const string HintText = "As luzes acesas levam à saída.\nE  abrir portas";
+        static string HintText => "As luzes acesas levam à saída.\n" + GameInput.InteractPrompt + "  abrir portas";
         const float LostDistance = 22f;
         const float HintSeconds = 9f;
 

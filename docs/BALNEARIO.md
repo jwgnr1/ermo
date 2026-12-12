@@ -7,7 +7,7 @@
 - Nos tobogãs, a película de água é transparente, com reflexos Fresnel, ondulações irregulares e espuma discreta nas bordas/queda, sem listras brancas periódicas. A queda segue uma curva descendente até a piscina.
 - Sem placas de texto ou dicas de controles durante a exploração; o menu de opções continua acessível.
 - Cada mesa existente tem 18% de chance determinística por seed/posição de receber um rádio pequeno. Toca `Resources/Ermo/Audio/balneario.mp3`, em loop e com posição inicial variável, som 3D, faixa de 340–3100 Hz, compressão e distorção. O MP3 original em `Assets/Ermo/Audio` é preservado.
-- No topo de cada tobogã, **E** inicia a descida deitada, acelerando conforme a inclinação, seguida de mergulho e recuperação da postura na piscina. O menu pausa a descida. Não há prompt de texto.
+- No topo de cada tobogã, **E** / **X** inicia a descida deitada, acelerando conforme a inclinação, seguida de mergulho e recuperação da postura na piscina. O menu pausa a descida. Não há prompt de texto.
 - Uma lâmina animada acompanha o fundo dos tobogãs e derrama na piscina, com ruído espacial próprio. Apoios da própria calha ficam abaixo dela; apoios que cruzariam outra descida são omitidos. No trecho intermediário, colunas de uma estrutura de tubulação superior atravessam as laterais do trajeto, mantendo o centro livre para deslizar.
 - A validação batch também verifica início apenas no topo, pausa, término na água, restauração da câmera, ausência de placas e disponibilidade da música.
 

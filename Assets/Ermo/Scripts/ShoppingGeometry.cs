@@ -36,6 +36,8 @@ namespace Ermo
         private readonly System.Random random;
         private readonly Shader surfaceShader;
         private readonly Shader neonShader;
+        private readonly float portalHalfWidth;
+        private readonly float portalHeight;
         private readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
         private readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
 
@@ -45,9 +47,13 @@ namespace Ermo
         private Material wood, black, white, cream, signBoard, carpet, checker, plant, planter, brass;
         private Material fabricRed, fabricBlue, fabricYellow, cabinet, counterTop, fascia;
 
-        public ShoppingGeometry(Transform parent, ShoppingLayout layout, List<Object> resources)
+        public ShoppingGeometry(Transform parent, ShoppingLayout layout, List<Object> resources,
+            float corridorHalfWidth = ShoppingCorridorSettings.DefaultHalfWidth,
+            float corridorCeiling = ShoppingCorridorSettings.DefaultCeilingHeight)
         {
             root = parent; plan = layout; owned = resources;
+            portalHalfWidth = Mathf.Clamp(corridorHalfWidth, 2f, ShoppingLayout.HalfWidth - 1f);
+            portalHeight = Mathf.Clamp(corridorCeiling, 2.6f, ShoppingLayout.RoofY - .5f);
             random = new System.Random(layout.seed);
             surfaceShader = Resources.Load<Shader>("Ermo/MallSurface");
             neonShader = Resources.Load<Shader>("Ermo/MallNeon");
@@ -125,7 +131,6 @@ namespace Ermo
             BuildCinema();
             BuildArcade();
             BuildFoodCourt();
-            BuildServiceWing();
             BuildCeilingLights();
             BuildHangingSigns();
             Physics.SyncTransforms();

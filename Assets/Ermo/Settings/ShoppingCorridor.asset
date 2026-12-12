@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 696422d02037fea4db787d4418a95ec2, type: 3}
+  m_Name: ShoppingCorridor
+  m_EditorClassIdentifier: Assembly-CSharp::Ermo.ShoppingCorridorSettings
+  seed: shopping-1985
+  chunkLength: 12
+  halfWidth: 7
+  storeDepth: 4.2
+  ceilingHeight: 4.2
+  dividerWidth: 1.6
+  pilasterWidth: 0.5
+  escalatorWidth: 2.2
+  doorWidth: 1.05
+  chunksAhead: 6
+  chunksBehind: 4
+  escalatorInterval: 6
+  doorInterval: 2
+  specialInterval: 18
+  escalatorsOnBothSides: 1
+  variations:
+  - name: Vermelho
+    style: 0
+    accent: {r: 0.92, g: 0.22, b: 0.18, a: 1}
+    neonPattern: 0
+    neonIntensity: 2.2
+    lit: 0
+  - name: Azul
+    style: 1
+    accent: {r: 0.16, g: 0.36, b: 0.92, a: 1}
+    neonPattern: 0
+    neonIntensity: 2
+    lit: 0
+  - name: Amarelo
+    style: 2
+    accent: {r: 1, g: 0.74, b: 0.12, a: 1}
+    neonPattern: 1
+    neonIntensity: 2.1
+    lit: 0
+  - name: "S\xE9pia"
+    style: 3
+    accent: {r: 0.78, g: 0.62, b: 0.38, a: 1}
+    neonPattern: 2
+    neonIntensity: 1.6
+    lit: 0
+  lightSpacing: 6
+  lightColor: {r: 1, g: 0.89, b: 0.7, a: 1}
+  lightIntensity: 1.15
+  lightRange: 15
+  fillLightColor: {r: 0.8, g: 0.9, b: 1, a: 1}
+  doorAccent: {r: 0.92, g: 0.56, b: 0.2, a: 1}
+  trimAccentA: {r: 1, g: 0.24, b: 0.58, a: 1}
+  trimAccentB: {r: 0.16, g: 0.78, b: 1, a: 1}
+  signBoardColor: {r: 0.075, g: 0.07, b: 0.085, a: 1}
+  fogInCorridor: 1
+  fogColor: {r: 0.095, g: 0.085, b: 0.105, a: 1}
+  fogDensity: 0.025
+  poolPadding: 1
+  cinemaEnabled: 1
+  cinemaAnomalyChance: 0.14
+  securityFeedCount: 5
+  securityFeedTextures: []
+  cinemaGlitchIntensity: 1
+  cinemaCrackVisibleDistance: 4.5
+  cinemaCrackWidth: 0.62
+  cinemaCrackHeight: 2
+  cinemaSlitWidth: 1.2
+  cinemaSlitHeight: 2.2
+  cinemaPreloadSeconds: 8
+  cinemaTransitionLength: 12
+  cinemaTransitionWidth: 3.2
+  cinemaTransitionHeight: 3.2
+  cinemaNextPhase:
+    scenePath: Assets/Ermo/Scenes/Sitios.unity
+    useSceneSpawn: 1
+    spawnPosition: {x: 0, y: 0, z: 0}
+    spawnYaw: 0

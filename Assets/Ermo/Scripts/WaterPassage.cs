@@ -67,7 +67,7 @@ namespace Ermo
                     BeginDive(tower); return;
                 }
             }
-            if (candidate != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            if (candidate != null && GameInput.InteractPressed())
                 AttachLadder(candidate);
         }
 
@@ -149,13 +149,12 @@ namespace Ermo
         private void TickLadder()
         {
             if (ladder == null) { walker.EndTraversal(); State = PassageState.Exploring; return; }
-            var keyboard = Keyboard.current;
-            if (keyboard == null) return;
-            if (keyboard.eKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+            bool jump = GameInput.JumpPressed();
+            if (GameInput.InteractPressed() || jump)
             {
-                walker.EndTraversal(keyboard.spaceKey.wasPressedThisFrame); State = PassageState.Exploring; ladder = null; return;
+                walker.EndTraversal(jump); State = PassageState.Exploring; ladder = null; return;
             }
-            float input = (keyboard.wKey.isPressed ? 1 : 0)-(keyboard.sKey.isPressed ? 1 : 0);
+            float input = GameInput.Move().y;
             AdvanceClimb(input,Time.deltaTime);
         }
 
@@ -260,7 +259,9 @@ namespace Ermo
         {
             if (walker == null || walker.MenuOpen || (candidate == null && State != PassageState.Climbing)) return;
             if (prompt == null) prompt = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 16 };
-            string text = State == PassageState.Climbing ? "W / S subir e descer • E soltar • Espaço saltar" : "E — usar escada";
+            string text = State == PassageState.Climbing
+                ? $"{GameInput.MovePrompt}  subir e descer  •  {GameInput.InteractPrompt} soltar  •  {GameInput.JumpPrompt} saltar"
+                : $"{GameInput.InteractPrompt} — usar escada";
             GUI.Box(new Rect((Screen.width-430)*.5f,Screen.height*.78f,430,36),text,prompt);
         }
     }

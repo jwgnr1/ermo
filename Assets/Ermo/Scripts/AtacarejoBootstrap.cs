@@ -64,14 +64,24 @@ namespace Ermo
             return player;
         }
 
-        // Esc / F1 pauses, like in the meadow (only for a player we built).
+        // Esc / F1 / Start pauses, like in the meadow (only for a built player).
         void Update()
         {
-            if (!ownsPlayer || walker == null || Keyboard.current == null) return;
-            var keyboard = Keyboard.current;
-            if (!keyboard.escapeKey.wasPressedThisFrame && !keyboard.f1Key.wasPressedThisFrame) return;
-            walker.MenuOpen = !walker.MenuOpen;
-            FirstPersonWalker.LockCursor(!walker.MenuOpen);
+            if (!ownsPlayer || walker == null) return;
+            if (GameInput.PausePressed())
+            {
+                SetMenuOpen(!walker.MenuOpen);
+                return;
+            }
+            if (walker.MenuOpen && (GameInput.CancelPressed() || GameInput.SubmitPressed()))
+                SetMenuOpen(false);
+        }
+
+        void SetMenuOpen(bool open)
+        {
+            walker.MenuOpen = open;
+            FirstPersonWalker.LockCursor(!open);
+            if (!open) walker.SuppressJumpThisFrame();
         }
 
         void OnGUI()
@@ -86,7 +96,9 @@ namespace Ermo
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(new Rect(0, Screen.height * .42f, Screen.width, 40), "A T A C A R E J O", pauseTitle);
-            GUI.Label(new Rect(0, Screen.height * .42f + 44, Screen.width, 24), "Esc  continuar", pauseText);
+            GUI.Label(new Rect(0, Screen.height * .42f + 44, Screen.width, 24), GameInput.UsingGamepad
+                ? "Start  continuar  •  A / B  voltar"
+                : "Esc  continuar  •  Enter  confirmar", pauseText);
         }
 
         void OnDestroy()

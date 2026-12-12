@@ -15,6 +15,7 @@ namespace Ermo.Editor
     {
         private const string ScenePath = "Assets/Ermo/Scenes/Shopping.unity";
         private const string ProfilePath = "Assets/Ermo/Settings/ShoppingBloom.asset";
+        private const string CorridorPath = "Assets/Ermo/Settings/ShoppingCorridor.asset";
         private const string LensShaderPath = "Assets/Ermo/Shaders/PixelLens.shader";
 
         [MenuItem("Ermo/Build Shopping Scene")]
@@ -23,11 +24,14 @@ namespace Ermo.Editor
             var lensShader = AssetDatabase.LoadAssetAtPath<Shader>(LensShaderPath);
             if (lensShader == null) throw new InvalidOperationException("Missing " + LensShaderPath);
             var profile = LoadOrCreateProfile();
+            var corridor = LoadOrCreateCorridor();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var root = new GameObject("Shopping");
-            root.AddComponent<ShoppingWorld>();
+            var world = root.AddComponent<ShoppingWorld>();
+            world.CorridorSettings = corridor;
+            EditorUtility.SetDirty(world);
             var bootstrap = root.AddComponent<ShoppingBootstrap>();
 
             var volumeObject = new GameObject("Mall bloom");
@@ -72,6 +76,32 @@ namespace Ermo.Editor
         {
             if (!Application.isBatchMode) throw new System.InvalidOperationException("Use a separate batch editor.");
             Build();
+        }
+
+        // The corridor parameters live in a real asset, so the procedural loop is
+        // tuned from the Inspector without touching code. Rebuilding the scene
+        // keeps an existing asset instead of overwriting designer changes.
+        private static ShoppingCorridorSettings LoadOrCreateCorridor()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<ShoppingCorridorSettings>(CorridorPath);
+            if (settings == null)
+            {
+                Directory.CreateDirectory("Assets/Ermo/Settings");
+                var created = ScriptableObject.CreateInstance<ShoppingCorridorSettings>();
+                created.Validate();
+                AssetDatabase.CreateAsset(created, CorridorPath);
+                // Importing can replace the in-memory instance with the one now
+                // on disk; always hand back the asset the database actually owns
+                // or the scene reference serialises as null.
+                AssetDatabase.ImportAsset(CorridorPath, ImportAssetOptions.ForceSynchronousImport);
+                AssetDatabase.SaveAssets();
+                settings = AssetDatabase.LoadAssetAtPath<ShoppingCorridorSettings>(CorridorPath);
+            }
+            if (settings == null) throw new InvalidOperationException("Could not create " + CorridorPath);
+            settings.Validate();
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+            return settings;
         }
 
         private static VolumeProfile LoadOrCreateProfile()

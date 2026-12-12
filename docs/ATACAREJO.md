@@ -7,7 +7,7 @@ e não depende de nenhuma outra fase.
 ## Jogar
 
 - Menu **Ermo > Jogar o Atacarejo** (abre a cena e dá Play), ou abrir `Atacarejo.unity` e dar Play.
-- **WASD** andar, **Shift** correr, **Espaço** pular, **mouse** olhar, **E** abrir portas, **Esc/F1** pausa.
+- **WASD** / analógico esquerdo andar, **Shift** / **LB** correr, **Espaço** / **A** pular, **mouse** / analógico direito olhar, **E** / **X** abrir portas, **Esc/F1/Start** pausa. No menu, direcional navega, **A** confirma e **B/Start** volta. Os prompts seguem o dispositivo usado por último (teclas ou botões do controle).
 
 1. O jogador acorda no vestíbulo, diante dos caixas. Dica: "As luzes acesas levam à saída."
 2. A fileira acesa (x = 4) leva à porta **SAÍDA** (z = 62). É uma armadilha: "Aperte E para sair" →

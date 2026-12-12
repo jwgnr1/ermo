@@ -27,6 +27,7 @@ namespace Ermo
         private float yaw, pitch, fallSpeed;
         private float smoothedSpeed;
         private float wakeStartedAt;
+        private int suppressJumpFrame = -1;
         private const float WakeDuration = 2.2f;
         public void Initialize(WorldSettings worldSettings)
         {
@@ -73,28 +74,29 @@ namespace Ermo
                 return;
             }
 
-            var keyboard = Keyboard.current; var mouse = Mouse.current;
-            if (keyboard == null || MenuOpen || Cursor.lockState != CursorLockMode.Locked) return;
+            if (!GameInput.HasAnyDevice() || MenuOpen || Cursor.lockState != CursorLockMode.Locked) return;
             if (TraversalActive && TraversalLocksLook) return;
-            Vector2 delta = mouse != null ? mouse.delta.ReadValue() * .075f : Vector2.zero;
+            Vector2 delta = GameInput.LookDelta(Time.deltaTime);
             LookDeltaDegrees = delta;
             yaw += delta.x; pitch = Mathf.Clamp(pitch - delta.y, -82, 82);
             transform.rotation = Quaternion.Euler(0, yaw, 0);
             ViewOrientation.localPosition = Vector3.up*1.65f;
             ViewOrientation.localRotation = Quaternion.Euler(pitch,0,traversalRoll);
             if (TraversalActive) return;
-            float x = (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0);
-            float z = (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0);
-            Vector2 input = Vector2.ClampMagnitude(new Vector2(x, z), 1);
-            bool running = keyboard.leftShiftKey.isPressed && input.y > 0;
+            Vector2 input = GameInput.Move();
+            bool running = GameInput.RunHeld() && input.y > .1f;
             IsRunning = running;
             float targetSpeed = input.magnitude * (running ? 6.2f : 3.3f);
             smoothedSpeed = Mathf.MoveTowards(smoothedSpeed, targetSpeed, Time.deltaTime * 12);
             Vector3 movement = (transform.right * input.x + transform.forward * input.y).normalized * smoothedSpeed;
-            if (keyboard.spaceKey.wasPressedThisFrame) TryJump();
+            if (GameInput.JumpPressed() && Time.frameCount != suppressJumpFrame) TryJump();
             MoveCharacter(movement,Time.deltaTime);
             View.fieldOfView = Mathf.Lerp(View.fieldOfView, settings.fieldOfView + (running && !ReducedMotion ? 5.5f : 0), 1 - Mathf.Exp(-Time.deltaTime * 2));
         }
+
+        // Menus that close on A must not also make the player jump on the same
+        // frame (the jump and the confirm button share buttonSouth).
+        public void SuppressJumpThisFrame() => suppressJumpFrame = Time.frameCount;
 
         public bool TryJump()
         {

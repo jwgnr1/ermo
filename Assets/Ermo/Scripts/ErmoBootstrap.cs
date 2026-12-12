@@ -28,6 +28,9 @@ namespace Ermo
         private float startedAt;
         private const float IntroFadeDuration = 2.2f;
         private Vector2 menuScroll;
+        private int menuIndex;
+        private const int MenuItems = 7;
+        private const int MenuContinue = 6;
 
         private void Start()
         {
@@ -92,14 +95,95 @@ namespace Ermo
 
         private void Update()
         {
-            if (walker == null || Keyboard.current == null) return;
-            var keyboard = Keyboard.current;
-            if (keyboard.escapeKey.wasPressedThisFrame || keyboard.f1Key.wasPressedThisFrame)
+            if (walker == null) return;
+            if (GameInput.PausePressed())
             {
-                walker.MenuOpen = !walker.MenuOpen;
-                FirstPersonWalker.LockCursor(!walker.MenuOpen);
+                SetMenuOpen(!walker.MenuOpen);
+                return;
             }
-            if (keyboard.hKey.wasPressedThisFrame && !walker.MenuOpen) showInfo = !showInfo;
+            if (walker.MenuOpen)
+            {
+                if (GameInput.CancelPressed())
+                {
+                    SetMenuOpen(false);
+                    return;
+                }
+                TickMenu();
+                return;
+            }
+            if (GameInput.InfoPressed()) showInfo = !showInfo;
+        }
+
+        private void SetMenuOpen(bool open)
+        {
+            walker.MenuOpen = open;
+            FirstPersonWalker.LockCursor(!open);
+            // A opens the menu on "Continuar", so the confirm button
+            // resumes the walk instead of landing on a text field.
+            if (open) menuIndex = MenuContinue;
+            else walker.SuppressJumpThisFrame();
+        }
+
+        // Gamepad/keyboard navigation of the pause menu. The seed field stays
+        // keyboard-editable; everything else works with the d-pad and A.
+        private void TickMenu()
+        {
+            if (GameInput.MenuUpPressed()) menuIndex = (menuIndex + MenuItems - 1) % MenuItems;
+            if (GameInput.MenuDownPressed()) menuIndex = (menuIndex + 1) % MenuItems;
+            float dt = Time.unscaledDeltaTime;
+            switch (menuIndex)
+            {
+                case 1:
+                    if (GameInput.SubmitPressed())
+                        runtimeSettings.captureFourThree = !runtimeSettings.captureFourThree;
+                    break;
+                case 2:
+                    if (GameInput.MenuLeftPressed()) CycleResolution(-1);
+                    if (GameInput.MenuRightPressed()) CycleResolution(1);
+                    break;
+                case 3:
+                    if (GameInput.SubmitPressed())
+                        runtimeSettings.pixelatedUpscale = !runtimeSettings.pixelatedUpscale;
+                    break;
+                case 4:
+                    float direction = (GameInput.MenuRightHeld() ? 1f : 0f) -
+                        (GameInput.MenuLeftHeld() ? 1f : 0f);
+                    if (direction != 0f)
+                        runtimeSettings.audioVolume = Mathf.Clamp01(
+                            runtimeSettings.audioVolume + direction * .85f * dt);
+                    break;
+                case 5:
+                    if (GameInput.SubmitPressed() && !string.IsNullOrWhiteSpace(seedInput))
+                    {
+                        StartWorld(seedInput);
+                        return;
+                    }
+                    break;
+                case 6:
+                    if (GameInput.SubmitPressed()) SetMenuOpen(false);
+                    break;
+            }
+        }
+
+        private void CycleResolution(int step)
+        {
+            int[] heights = { 240, 480, 600, 0 };
+            int index = System.Array.IndexOf(heights, runtimeSettings.renderHeight);
+            if (index < 0) index = 1;
+            index = (index + step + heights.Length) % heights.Length;
+            runtimeSettings.renderHeight = heights[index];
+            runtimeSettings.godotPixelGrid = false;
+        }
+
+        private string MenuMark(int index) => index == menuIndex ? "> " : "   ";
+
+        private static string HintText()
+        {
+            if (GameInput.UsingGamepad)
+                return "Analógico esq.  caminhar    LB  correr    A  pular    Analógico dir.  olhar\n" +
+                       "X  interagir    Y  interface    Start  opções    B  voltar";
+            return "WASD  caminhar    SHIFT  correr    ESPAÇO  pular    MOUSE  olhar\n" +
+                   "E  interagir    H  interface    ESC  opções";
         }
 
         private void OnGUI()
@@ -118,7 +202,7 @@ namespace Ermo
             if (showInfo && !walker.MenuOpen && !(walker.GetComponent<WaterPassage>()?.InWaterWorld ?? false))
             {
                 if (Time.unscaledTime - startedAt < 14)
-                    GUI.Label(new Rect(28, height - 62, 650, 48), "WASD  caminhar    SHIFT  correr    ESPAÇO  pular    MOUSE  olhar\nESC / F1  opções    H  interface", small);
+                    GUI.Label(new Rect(28, height - 62, 700, 48), HintText(), small);
             }
             if (!walker.MenuOpen) { DrawIntroFade(width, height); return; }
             GUI.color = Color.white;
@@ -130,31 +214,39 @@ namespace Ermo
             GUILayout.Label("E R M O  /  MUNDO", title);
             GUILayout.Label("Morros sem fim. Você já esteve aqui?", label);
             GUILayout.Space(20);
-            GUILayout.Label("Seed do mundo", label);
+            GUILayout.Label(MenuMark(0) + "Seed do mundo", label);
             seedInput = GUILayout.TextField(seedInput, 100, GUILayout.Height(30));
             GUILayout.Label("A mesma seed reencontra os chunks salvos. Uma nova seed cria outro mundo sem apagar o anterior.", small);
+            GUILayout.Label("Use o teclado para editar a seed.", small);
             GUILayout.Space(12);
-            runtimeSettings.captureFourThree = GUILayout.Toggle(runtimeSettings.captureFourThree," Enquadramento digital 4:3 (desmarque para widescreen)");
+            runtimeSettings.captureFourThree = GUILayout.Toggle(runtimeSettings.captureFourThree,
+                MenuMark(1) + " Enquadramento digital 4:3 (desmarque para widescreen)");
             GUILayout.Label("ERMO Dreamcore • captura a 30 fps",small);
+            GUILayout.Label(MenuMark(2) + "Resolução", label);
             string[] resolutionLabels = { "320×240", "640×480", "800×600", "Nativa" };
             int[] heights = { 240, 480, 600, 0 };
             int resolution = System.Array.IndexOf(heights,runtimeSettings.renderHeight);
             int chosen = GUILayout.SelectionGrid(resolution,resolutionLabels,4);
             if (chosen >= 0 && chosen != resolution) { runtimeSettings.renderHeight = heights[chosen]; runtimeSettings.godotPixelGrid = false; }
-            runtimeSettings.pixelatedUpscale = GUILayout.Toggle(runtimeSettings.pixelatedUpscale," Upscale nearest (desmarque para bilinear)");
-            GUILayout.Label("Volume — brisa e passos",small);
+            runtimeSettings.pixelatedUpscale = GUILayout.Toggle(runtimeSettings.pixelatedUpscale,
+                MenuMark(3) + " Upscale nearest (desmarque para bilinear)");
+            GUILayout.Label(MenuMark(4) + "Volume — brisa e passos",small);
             runtimeSettings.audioVolume = GUILayout.HorizontalSlider(runtimeSettings.audioVolume,0,1);
             GUILayout.Space(14);
             GUI.enabled = !string.IsNullOrWhiteSpace(seedInput);
-            if (GUILayout.Button("Entrar nesta seed (voltar ao início)", GUILayout.Height(34)))
+            if (GUILayout.Button(MenuMark(5) + "Entrar nesta seed (voltar ao início)", GUILayout.Height(34)))
             {
                 StartWorld(seedInput); GUIUtility.ExitGUI();
             }
             GUI.enabled = true;
-            if (GUILayout.Button("Continuar caminhando", GUILayout.Height(32)))
+            if (GUILayout.Button(MenuMark(6) + "Continuar caminhando", GUILayout.Height(32)))
             {
-                walker.MenuOpen = false; FirstPersonWalker.LockCursor(true);
+                SetMenuOpen(false);
             }
+            GUILayout.Space(10);
+            GUILayout.Label(GameInput.UsingGamepad
+                ? "Controle: direcional navega  •  A confirma  •  B / Start volta"
+                : "Teclado: setas navegam  •  Enter confirma  •  Esc volta", small);
             GUILayout.Space(15);
             GUILayout.Label($"Chunk {world.CurrentChunk.x}, {world.CurrentChunk.y}  /  {world.LoadedCount} carregados", small);
             GUILayout.Label("Seed ativa: " + runtimeSettings.seed, small);

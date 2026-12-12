@@ -22,14 +22,36 @@ namespace Ermo
             Box("Fita neon da vitrine oeste", new Vector3(-14.15f, .035f, 0f), new Vector3(.07f, .02f, 82f), pink, false);
             Box("Fita neon da vitrine leste", new Vector3(14.15f, .035f, 0f), new Vector3(.07f, .02f, 82f), cyan, false);
 
-            Box("Parede norte", new Vector3(0f, 4.45f, 46f), new Vector3(52f, 8.9f, .5f), wall);
+            // The north wall is split around the procedural corridor portal. The
+            // opening is exactly the corridor's walkable width and height, so the
+            // first chunk's pilasters finish the jambs and the header meets its
+            // ceiling with no gap or overlapping face.
+            float portalHalf = portalHalfWidth;
+            float sideWidth = ShoppingLayout.HalfWidth - portalHalf;
+            float sideCenter = portalHalf + sideWidth * .5f;
+            // The header dips 15 cm below the corridor ceiling so the two
+            // surfaces never become coplanar at the seam.
+            float portalTop = Mathf.Max(2.6f, portalHeight - .15f);
+            Box("Parede norte / oeste", new Vector3(-sideCenter, 4.45f, 46f),
+                new Vector3(sideWidth, 8.9f, .5f), wall);
+            Box("Parede norte / leste", new Vector3(sideCenter, 4.45f, 46f),
+                new Vector3(sideWidth, 8.9f, .5f), wall);
+            Box("Parede norte / verga", new Vector3(0f, (portalTop + 8.9f) * .5f, 46f),
+                new Vector3(portalHalf * 2f, 8.9f - portalTop, .5f), wall);
             Box("Parede sul", new Vector3(0f, 4.45f, -46f), new Vector3(52f, 8.9f, .5f), wall);
             Box("Parede leste", new Vector3(26f, 4.45f, 0f), new Vector3(.5f, 8.9f, 92f), wall);
             Box("Parede oeste / trecho sul", new Vector3(-26f, 1.3f, -6.25f), new Vector3(.5f, 2.6f, 79.5f), wall);
             Box("Parede oeste / trecho norte", new Vector3(-26f, 1.3f, 41.75f), new Vector3(.5f, 2.6f, 8.5f), wall);
+            // The old service wing was removed; seal the 4 m doorway it left
+            // between the two lower wall segments.
+            Box("Parede oeste / antigo serviço", new Vector3(-26f, 1.3f, 35.5f),
+                new Vector3(.5f, 2.6f, 4f), wall);
             Box("Parede oeste / parte alta", new Vector3(-26f, 5.75f, 0f), new Vector3(.5f, 6.3f, 92f), wall);
 
-            Box("Rodapé norte", new Vector3(0f, .62f, 45.68f), new Vector3(51.5f, 1.24f, .07f), wallDark, false);
+            Box("Rodapé norte / oeste", new Vector3(-sideCenter, .62f, 45.68f),
+                new Vector3(sideWidth - .5f, 1.24f, .07f), wallDark, false);
+            Box("Rodapé norte / leste", new Vector3(sideCenter, .62f, 45.68f),
+                new Vector3(sideWidth - .5f, 1.24f, .07f), wallDark, false);
             Box("Rodapé sul", new Vector3(0f, .62f, -45.68f), new Vector3(51.5f, 1.24f, .07f), wallDark, false);
             Box("Rodapé leste", new Vector3(25.68f, .62f, 0f), new Vector3(.07f, 1.24f, 91.5f), wallDark, false);
 
@@ -37,6 +59,22 @@ namespace Ermo
             NeonBar("Neon sul", root, new Vector3(-25.6f, 8.58f, -45.7f), new Vector3(25.6f, 8.58f, -45.7f), .045f, cyan);
             NeonBar("Neon leste", root, new Vector3(25.7f, 8.58f, -45.6f), new Vector3(25.7f, 8.58f, 45.6f), .045f, blue);
             NeonBar("Neon oeste", root, new Vector3(-25.7f, 8.58f, -45.6f), new Vector3(-25.7f, 8.58f, 45.6f), .045f, yellow);
+
+            // The corridor entrance reads as a destination: a lintel over the
+            // opening and a blank illuminated cabinet on the header. No letters.
+            var portalNeon = Neon("corridor-entry", new Color(.18f, .80f, 1f), 2f);
+            NeonBar("Neon da entrada do corredor", root, new Vector3(-portalHalf, portalTop + .08f, 45.66f),
+                new Vector3(portalHalf, portalTop + .08f, 45.66f), .045f, portalNeon);
+            float signHalf = Mathf.Min(3.2f, portalHalf * .75f);
+            Box("Placa da entrada do corredor", new Vector3(0f, portalTop + 1.15f, 45.66f),
+                new Vector3(signHalf * 2f, .82f, .12f), signBoard, false);
+            NeonBar("Moldura da placa do corredor", root,
+                new Vector3(-signHalf, portalTop + .70f, 45.60f),
+                new Vector3(signHalf, portalTop + .70f, 45.60f), .035f, portalNeon);
+            NeonBar("Moldura da placa do corredor", root,
+                new Vector3(-signHalf, portalTop + 1.60f, 45.60f),
+                new Vector3(signHalf, portalTop + 1.60f, 45.60f), .035f, portalNeon);
+            SignCount++;
 
             // The lower concourse runs under the gallery: its soffit gets a
             // continuous neon line so the side aisles are not black tunnels.

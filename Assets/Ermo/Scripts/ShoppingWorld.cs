@@ -12,8 +12,15 @@ namespace Ermo
         public static ShoppingWorld Instance { get; private set; }
 
         [SerializeField] private string seed = ShoppingLayout.DefaultSeed;
+        [SerializeField] private ShoppingCorridorSettings corridorSettings;
 
         public ShoppingLayout Layout { get; private set; }
+        public ShoppingCorridorWorld Corridor { get; private set; }
+        public ShoppingCorridorSettings CorridorSettings
+        {
+            get => corridorSettings;
+            set => corridorSettings = value;
+        }
         public string Seed => Layout != null ? Layout.seedText : seed;
         public Vector3 Spawn => Layout != null
             ? transform.TransformPoint(Layout.spawn)
@@ -39,12 +46,56 @@ namespace Ermo
             var root = new GameObject("Shopping geometry");
             root.transform.SetParent(transform, false);
             geometryRoot = root.transform;
-            geometry = new ShoppingGeometry(geometryRoot, Layout, owned);
+            // The mall's north wall opens at the corridor's exact walkable width
+            // and height, so the portal and the first chunk share one seam.
+            float portalHalfWidth = corridorSettings != null
+                ? corridorSettings.halfWidth : ShoppingCorridorSettings.DefaultHalfWidth;
+            float portalHeight = corridorSettings != null
+                ? corridorSettings.ceilingHeight : ShoppingCorridorSettings.DefaultCeilingHeight;
+            geometry = new ShoppingGeometry(geometryRoot, Layout, owned, portalHalfWidth, portalHeight);
             geometry.Build();
             LightCount = geometry.LightCount;
             SignCount = geometry.SignCount;
             flicker = root.AddComponent<MallFlicker>();
             flicker.Initialize(geometry);
+        }
+
+        // Called once by ShoppingBootstrap after the player rig exists. The
+        // corridor root sits on the mall's north wall; the component streams a
+        // fixed pool of prebuilt chunks around the walker from there.
+        public void StartCorridor(FirstPersonWalker player)
+        {
+            if (Corridor != null || player == null) return;
+            var config = corridorSettings;
+            if (config == null)
+            {
+                config = ScriptableObject.CreateInstance<ShoppingCorridorSettings>();
+                config.name = "Shopping corridor (runtime)";
+                config.Validate();
+                owned.Add(config);
+            }
+            else
+            {
+                config.Validate();
+            }
+            var root = new GameObject("Shopping corridor");
+            root.transform.SetParent(transform, false);
+            root.transform.localPosition = new Vector3(0f, 0f, ShoppingLayout.HalfLength);
+            Corridor = root.AddComponent<ShoppingCorridorWorld>();
+            Corridor.Initialize(player, config);
+        }
+
+        // Debug shortcut (also bound to F8): move the player to the nearest
+        // anomalous cinema door, in the corridor, without entering the room.
+        // Walking through the open door is still the normal way in and out.
+        public void DebugEnterAnomalousCinema()
+        {
+            if (Corridor == null)
+            {
+                Debug.LogWarning("ERMO DEBUG: o corredor ainda não foi iniciado.");
+                return;
+            }
+            Corridor.DebugEnterCinema();
         }
 
         public void Validate()
@@ -90,6 +141,7 @@ namespace Ermo
             if (floor.point.y < -1f || floor.point.y > .5f)
                 throw new System.InvalidOperationException("Shopping spawn floor is at the wrong height: " +
                     floor.point.y.ToString("F2") + " on " + floor.collider.name);
+            if (Corridor != null) Corridor.Validate();
         }
 
         public Vector3 EscalatorUpper(int index)
@@ -111,6 +163,7 @@ namespace Ermo
                 if (resource != null) Destroy(resource);
             owned.Clear();
             geometry = null;
+            Corridor = null;
             Layout = null;
         }
     }

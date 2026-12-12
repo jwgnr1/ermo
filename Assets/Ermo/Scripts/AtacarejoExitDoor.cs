@@ -13,7 +13,7 @@ namespace Ermo
 
         public Leads Destination { get; set; } = Leads.BackToVestibule;
 
-        public string Prompt => Destination == Leads.NextPhase ? "Aperte E para entrar" : "Aperte E para sair";
+        public string Prompt => Destination == Leads.NextPhase ? GameInput.InteractPrompt + "  entrar" : GameInput.InteractPrompt + "  sair";
 
         public bool Use()
         {

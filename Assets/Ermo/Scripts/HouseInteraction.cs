@@ -22,7 +22,7 @@ namespace Ermo
                 target = hit.collider.GetComponentInParent<HouseInteractable>();
                 soundPosition = hit.point;
             }
-            if (target != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            if (target != null && GameInput.InteractPressed())
                 target.Toggle(transform.position, soundPosition);
         }
 
@@ -39,7 +39,7 @@ namespace Ermo
                 };
             const float width = 280, height = 42;
             GUI.Box(new Rect((Screen.width - width) * .5f, Screen.height * .57f, width, height),
-                "Aperte E para interagir", prompt);
+                GameInput.InteractPrompt + "  interagir", prompt);
         }
     }
 }
